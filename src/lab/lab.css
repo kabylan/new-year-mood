@@ -1,0 +1,126 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  font: 13px/1.4 system-ui, "Segoe UI", sans-serif;
+  color: #e8ecff;
+}
+
+body[data-bg="night"] { background: radial-gradient(120% 90% at 50% 100%, #0b1430 0%, #04060f 55%, #000 100%); }
+body[data-bg="white"] { background: #fff; }
+body[data-bg="desktop"] { background: linear-gradient(160deg, #0f2a4a 0%, #1f5f8b 45%, #5aa9c9 100%); }
+body:not([data-bg="desktop"]) #desktop { display: none; }
+
+#fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+/* ---------- имитация рабочего стола ---------- */
+#desktop { position: fixed; inset: 0; }
+
+.win {
+  position: absolute;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.win .bar {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+}
+.win .bar i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+.win .bar i:nth-child(2) { background: #febc2e; }
+.win .bar i:nth-child(3) { background: #28c840; }
+.win .bar b { font-weight: 500; margin-left: 10px; font-size: 12px; opacity: 0.7; }
+
+.doc { left: 6%; top: 9%; width: 44%; height: 70%; background: #fff; color: #1d2433; }
+.doc .bar { background: #f3f4f7; border-bottom: 1px solid #e3e5ea; }
+.doc .page { padding: 34px 48px; }
+.doc h1 { font: 600 26px/1.2 Georgia, serif; margin: 0 0 18px; }
+.doc h2 { font: 600 18px/1.2 Georgia, serif; margin: 26px 0 14px; }
+.doc .ln { height: 9px; border-radius: 5px; background: #d9dde6; margin: 11px 0; }
+
+.code { right: 5%; top: 18%; width: 40%; height: 52%; background: #1e1f26; color: #c9d1e3; }
+.code .bar { background: #16171d; }
+.code pre { margin: 0; padding: 20px 24px; font: 14px/1.7 Consolas, "JetBrains Mono", monospace; }
+.code .k { color: #c792ea; }
+.code .s { color: #c3e88d; }
+.code .t { color: #ffcb6b; }
+.code .f { color: #82aaff; }
+.code .n { color: #f78c6c; }
+.code .c { color: #676e95; font-style: italic; }
+
+.taskbar {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 48px;
+  background: rgba(20, 24, 36, 0.86);
+  backdrop-filter: blur(20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.taskbar i { width: 30px; height: 30px; border-radius: 7px; background: rgba(255, 255, 255, 0.16); }
+.taskbar span { position: absolute; right: 18px; font-size: 12px; opacity: 0.8; }
+
+/* ---------- панель ---------- */
+#panel {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  width: 340px;
+  padding: 14px 16px 12px;
+  border-radius: 14px;
+  background: rgba(10, 14, 30, 0.74);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  user-select: none;
+}
+#panel.hidden { display: none; }
+#panel header { display: flex; justify-content: space-between; align-items: baseline; }
+#panel header strong { font-size: 14px; font-weight: 600; }
+#stats { font: 12px Consolas, monospace; color: #8f9bc4; }
+#panel label { display: block; color: #9aa6cf; font-size: 12px; margin-bottom: 6px; }
+#panel small { color: #6c769c; }
+#panel footer { color: #6c769c; font-size: 11px; }
+
+.row { display: flex; gap: 6px; }
+.row button { flex: 1; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+
+button {
+  font: inherit;
+  color: #dfe5ff;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row button { text-align: center; }
+button:hover { background: rgba(255, 255, 255, 0.11); }
+button.on { background: rgba(255, 196, 92, 0.18); border-color: rgba(255, 196, 92, 0.55); color: #ffe2a8; }
+button kbd { font: 11px Consolas, monospace; color: #8f9bc4; margin-right: 6px; }
+
+.sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+.sliders label { margin: 0; }
+.sliders input { width: 100%; accent-color: #ffc45c; }

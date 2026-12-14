@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Лаборатория салюта</title>
+    <link rel="stylesheet" href="./src/lab/lab.css" />
+  </head>
+  <body data-bg="night">
+    <!-- Имитация рабочего стола: проверяем, как салют смотрится поверх обычных окон -->
+    <div id="desktop" aria-hidden="true">
+      <div class="win doc">
+        <div class="bar"><i></i><i></i><i></i><b>Отчёт за год.docx</b></div>
+        <div class="page">
+          <h1>Итоги 2026 года</h1>
+          <div class="ln" style="width: 92%"></div>
+          <div class="ln" style="width: 86%"></div>
+          <div class="ln" style="width: 95%"></div>
+          <div class="ln" style="width: 60%"></div>
+          <h2>Планы на 2027</h2>
+          <div class="ln" style="width: 90%"></div>
+          <div class="ln" style="width: 78%"></div>
+          <div class="ln" style="width: 94%"></div>
+          <div class="ln" style="width: 83%"></div>
+          <div class="ln" style="width: 40%"></div>
+          <div class="ln" style="width: 88%"></div>
+          <div class="ln" style="width: 72%"></div>
+        </div>
+      </div>
+      <div class="win code">
+        <div class="bar"><i></i><i></i><i></i><b>main.ts</b></div>
+        <pre><span class="k">import</span> { Engine } <span class="k">from</span> <span class="s">'./engine'</span>;
+
+<span class="k">const</span> fx = <span class="k">new</span> <span class="t">Engine</span>(canvas);
+fx.<span class="f">launch</span>(<span class="s">'red-crackle'</span>, x, y);
+
+<span class="c">// с наступающим!</span>
+<span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; <span class="n">2027</span>; i++) {
+  fx.<span class="f">burst</span>(<span class="f">pick</span>(SHELLS));
+}</pre>
+      </div>
+      <div class="taskbar"><i></i><i></i><i></i><i></i><i></i><span>23:59</span></div>
+    </div>
+
+    <canvas id="fx"></canvas>
+
+    <aside id="panel">
+      <header>
+        <strong>Лаборатория салюта</strong>
+        <span id="stats">— fps</span>
+      </header>
+      <section>
+        <label>Фон</label>
+        <div class="row" id="bgs">
+          <button data-bg="night" class="on">Ночь</button>
+          <button data-bg="desktop">Рабочий стол</button>
+          <button data-bg="white">Белое окно</button>
+        </div>
+      </section>
+      <section>
+        <label>Заряд <small>(клавиши 1–9)</small></label>
+        <div class="grid" id="shells"></div>
+      </section>
+      <section class="row">
+        <button id="auto">▶ Авто</button>
+        <button id="salvo">Залп</button>
+        <button id="clear">Очистить</button>
+      </section>
+      <section class="sliders">
+        <label>Яркость <input type="range" id="exposure" min="0.3" max="2.5" step="0.05" value="1" /></label>
+        <label>Свечение <input type="range" id="bloom" min="0" max="2.5" step="0.05" value="0.9" /></label>
+        <label>Дымка <input type="range" id="haze" min="0" max="0.8" step="0.01" value="0.35" /></label>
+        <label>Послесвечение <input type="range" id="persistence" min="0" max="0.12" step="0.005" value="0.03" /></label>
+      </section>
+      <footer>Клик — ракета в точку · Shift+клик — разрыв на месте · H — скрыть панель</footer>
+    </aside>
+
+    <script type="module" src="./src/lab/main.ts"></script>
+  </body>
+</html>
