@@ -172,9 +172,7 @@ export class Engine {
     const steps = Math.round(seconds / dt);
     for (let k = 0; k < steps; k++) {
       this.onFrame?.(dt);
-      const n = this.ps.update(dt, this.out);
-      const nh = this.updateHazes(dt);
-      if (k >= steps - 4) this.renderer.render(this.out, n, this.hazeOut, nh, this.unit, this.settings, dt);
+      this.step(dt, k >= steps - 30); // 30 кадров — чтобы след прошлого снимка успел погаснуть
     }
   }
 
@@ -195,12 +193,13 @@ export class Engine {
     this.step(dt);
   };
 
-  private step(dt: number): void {
+  private step(dt: number, draw = true): void {
     let n = this.ps.update(dt, this.out);
     const nh = this.updateHazes(dt);
     this.stats.particles = this.ps.count;
     if (this.inject) n = this.inject(this.out, n);
     this.stats.drawn = n;
+    if (!draw) return;
     // когда на экране пусто — не гоняем видеокарту
     if (n === 0 && nh === 0 && this.ps.count === 0 && !this.keepAwake?.()) {
       if (this.idleFrames >= IDLE_FRAMES_BEFORE_SLEEP) return;

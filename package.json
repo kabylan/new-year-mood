@@ -5,14 +5,118 @@
   "private": true,
   "description": "Салют, снег и конфетти прямо поверх рабочего стола. Windows, macOS, Linux.",
   "license": "MIT",
+  "author": "new-year-mood contributors",
+  "homepage": "https://github.com/kabylan/new-year-mood",
   "type": "module",
+  "main": "dist-electron/main.js",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "typecheck": "tsc --noEmit"
+    "dev:app": "node scripts/dev.mjs",
+    "build": "tsc -p tsconfig.electron.json && vite build",
+    "app": "npm run build && electron .",
+    "icons": "electron scripts/make-icons.mjs",
+    "dist": "npm run build && electron-builder",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.electron.json"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
+  },
+  "build": {
+    "appId": "io.github.newyearmood",
+    "productName": "Новогоднее настроение",
+    "artifactName": "new-year-mood-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "resources/**",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Новогоднее настроение"
+    },
+    "portable": {
+      "artifactName": "new-year-mood-${version}-portable.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.entertainment",
+      "icon": "build/icon.png",
+      "identity": null,
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Utility",
+      "icon": "build/icon.png",
+      "executableName": "new-year-mood",
+      "synopsis": "Салют, снег и конфетти поверх рабочего стола",
+      "maintainer": "new-year-mood <new-year-mood@users.noreply.github.com>"
+    },
+    "deb": {
+      "packageName": "new-year-mood"
+    },
+    "publish": {
+      "provider": "github",
+      "releaseType": "release"
+    },
+    "afterPack": "scripts/after-pack.cjs"
   }
 }

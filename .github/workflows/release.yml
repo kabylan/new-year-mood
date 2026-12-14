@@ -1,0 +1,67 @@
+# Сборка установщиков для Windows, macOS и Linux.
+# Запускается тегом вида v0.1.0 (или вручную) и выкладывает файлы в GitHub Releases.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Установщики
+        run: npx electron-builder --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.os }}
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.zip
+            release/*.AppImage
+            release/*.deb
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Выложить релиз
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la out
+          gh release create "$GITHUB_REF_NAME" out/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Новогоднее настроение $GITHUB_REF_NAME" \
+            --notes-file - <<'EOF'
+          **Windows** — `...-win-x64.exe` (установщик) или `...-portable.exe` (без установки).
+          **macOS** — `...-mac-universal.dmg`. Программа не подписана: при первом запуске нажмите на неё правой кнопкой → «Открыть».
+          **Linux** — `...-linux-x86_64.AppImage` (сделайте исполняемым и запустите) или `.deb`.
+
+          После запуска праздник начинается сразу. Значок в трее — меню: залп, снег, гирлянда, звук, пауза.
+          EOF

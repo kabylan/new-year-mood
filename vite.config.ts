@@ -6,7 +6,7 @@ export default defineConfig({
   build: {
     target: 'es2022',
     rollupOptions: {
-      input: { lab: 'lab.html' },
+      input: { overlay: 'index.html', lab: 'lab.html' },
     },
   },
 });

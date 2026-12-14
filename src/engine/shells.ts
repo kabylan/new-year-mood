@@ -279,34 +279,56 @@ export function comingYear(now = new Date()): string {
   return String(now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear());
 }
 
+export interface TextOptions {
+  /** Высота букв в единицах мира. */
+  height?: number;
+  /** Не шире этого (надпись ужмётся). */
+  maxWidth?: number;
+  palette?: readonly RGB[];
+  /** Сколько живут звёзды надписи. */
+  life?: [number, number];
+  /** Чем больше, тем быстрее звёзды встают на место. */
+  drag?: number;
+  /** Через сколько секунд надпись начинает осыпаться. */
+  gdelay?: number;
+  bright?: number;
+  /** Хвосты у звёзд надписи. */
+  trail?: boolean;
+}
+
 /** Звёзды собираются в надпись, висят и осыпаются. */
-export function textShell(text: string, height = 190, palette: readonly RGB[] = [COLORS.gold, COLORS.white]): ShellFn {
+export function textShell(text: string, o: TextOptions = {}): ShellFn {
+  const palette = o.palette ?? [COLORS.gold, COLORS.white];
+  const drag = o.drag ?? 2.4;
+  const life = o.life ?? [2.9, 3.5];
   return (c) => {
-    const pts = c.textPoints(text, height * c.scale);
-    const drag = 2.4;
+    const pts = c.textPoints(text, (o.height ?? 190) * c.scale);
     const n = pts.length / 2;
+    let half = 0;
+    for (let i = 0; i < n; i++) half = Math.max(half, Math.abs(pts[i * 2]));
+    const fit = o.maxWidth && half * 2 > o.maxWidth ? o.maxWidth / (half * 2) : 1;
     for (let i = 0; i < n; i++) {
-      const ox = pts[i * 2];
-      const oy = pts[i * 2 + 1];
+      const ox = pts[i * 2] * fit;
+      const oy = pts[i * 2 + 1] * fit;
       const k = drag * (1 + range(-0.02, 0.02));
       c.ps.star({
         x: c.x,
         y: c.y,
         vx: ox * k,
         vy: oy * k,
-        life: range(2.9, 3.5),
-        size: 0.95,
-        bright: 7.5,
+        life: range(life[0], life[1]),
+        size: 0.95 * Math.max(0.7, fit),
+        bright: o.bright ?? 5,
         drag,
         grav: 45,
-        gdelay: 1.9,
+        gdelay: o.gdelay ?? 1.9,
         color: rnd() < 0.75 ? palette[0] : palette[palette.length - 1],
         glow: 0.8,
-        trail: Spark.Gold,
+        trail: o.trail === false ? Spark.None : Spark.Gold,
         rate: 5,
       });
     }
-    boom(c, 280, 1.4, 3.5);
+    boom(c, 280, 1.4, life[1]);
   };
 }
 
