@@ -147,7 +147,7 @@ function burst(c: BurstContext, dirs: Float32Array, o: BurstOpts): void {
 /** Вспышка в момент разрыва и «ночная дымка» на время жизни заряда. */
 function boom(c: BurstContext, speed: number, drag: number, life: number, flash = 1): void {
   const radius = (speed * c.scale) / drag;
-  c.ps.flash(c.x, c.y, 16 * c.scale * flash, 26 * flash, 0.14, [1.0, 0.88, 0.7]);
+  c.ps.flash(c.x, c.y, 6 * c.scale * flash, 9 * flash, 0.09, [1.0, 0.88, 0.7]);
   c.haze(c.x, c.y, radius * 1.7, 0.6, life + 0.8);
 }
 
@@ -274,34 +274,43 @@ const crossette: ShellFn = (c) => {
   boom(c, 420, 1.5, 1.6);
 };
 
-/** Звёзды собираются в надпись «2027», висят и осыпаются. */
-const text2027: ShellFn = (c) => {
-  const pts = c.textPoints('2027', 190 * c.scale);
-  const drag = 2.4;
-  const n = pts.length / 2;
-  for (let i = 0; i < n; i++) {
-    const ox = pts[i * 2];
-    const oy = pts[i * 2 + 1];
-    const k = drag * (1 + range(-0.02, 0.02));
-    c.ps.star({
-      x: c.x,
-      y: c.y,
-      vx: ox * k,
-      vy: oy * k,
-      life: range(2.9, 3.5),
-      size: 0.95,
-      bright: 7.5,
-      drag,
-      grav: 45,
-      gdelay: 1.9,
-      color: rnd() < 0.75 ? COLORS.gold : COLORS.white,
-      glow: 0.8,
-      trail: Spark.Gold,
-      rate: 5,
-    });
-  }
-  boom(c, 280, 1.4, 3.5);
-};
+/** Год, который вот-вот наступит (в ноябре–декабре — следующий). */
+export function comingYear(now = new Date()): string {
+  return String(now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear());
+}
+
+/** Звёзды собираются в надпись, висят и осыпаются. */
+export function textShell(text: string, height = 190, palette: readonly RGB[] = [COLORS.gold, COLORS.white]): ShellFn {
+  return (c) => {
+    const pts = c.textPoints(text, height * c.scale);
+    const drag = 2.4;
+    const n = pts.length / 2;
+    for (let i = 0; i < n; i++) {
+      const ox = pts[i * 2];
+      const oy = pts[i * 2 + 1];
+      const k = drag * (1 + range(-0.02, 0.02));
+      c.ps.star({
+        x: c.x,
+        y: c.y,
+        vx: ox * k,
+        vy: oy * k,
+        life: range(2.9, 3.5),
+        size: 0.95,
+        bright: 7.5,
+        drag,
+        grav: 45,
+        gdelay: 1.9,
+        color: rnd() < 0.75 ? palette[0] : palette[palette.length - 1],
+        glow: 0.8,
+        trail: Spark.Gold,
+        rate: 5,
+      });
+    }
+    boom(c, 280, 1.4, 3.5);
+  };
+}
+
+const text2027: ShellFn = (c) => textShell(comingYear())(c);
 
 export const SHELLS = {
   'blue-copper': { title: 'Синий пион с медными хвостами', fn: blueCopper },
@@ -312,7 +321,7 @@ export const SHELLS = {
   palm: { title: 'Пальма', fn: palm },
   strobe: { title: 'Стробы', fn: strobe },
   crossette: { title: 'Кроссетт', fn: crossette },
-  'text-2027': { title: '«2027»', fn: text2027 },
+  'text-2027': { title: `«${comingYear()}»`, fn: text2027 },
 } as const satisfies Record<string, { title: string; fn: ShellFn }>;
 
 export type ShellId = keyof typeof SHELLS;

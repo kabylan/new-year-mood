@@ -30,6 +30,7 @@ out float v_len;
 out vec3 v_col;
 out float v_sigma;
 out float v_glow;
+out float v_r;
 
 void main() {
   vec2 head = a_seg.xy * u_unit;
@@ -53,6 +54,7 @@ void main() {
   v_len = len;
   v_sigma = sigma;
   v_glow = a_glow;
+  v_r = r;
   float streak = 1.0 / (1.0 + len / (sigma * 5.0));
   v_col = a_col.rgb * energy * streak;
 
@@ -67,16 +69,20 @@ in float v_len;
 in vec3 v_col;
 in float v_sigma;
 in float v_glow;
+in float v_r;
 uniform float u_enc;
 out vec4 o;
 void main() {
   float t = clamp(v_local.x, 0.0, v_len);
   vec2 q = vec2(v_local.x - t, v_local.y);
   float d2 = dot(q, q);
+  float d = sqrt(d2);
   float core = exp(-d2 / (2.0 * v_sigma * v_sigma));
-  float halo = v_glow * 0.22 * exp(-sqrt(d2) / (v_sigma * 2.6));
+  float halo = v_glow * 0.22 * exp(-d / (v_sigma * 2.6));
+  // плавно гасим к краю квадрата, иначе хвост ореола обрезается и виден квадрат
+  float window = 1.0 - smoothstep(0.45 * v_r, v_r, d);
   float headFade = v_len > 1e-3 ? mix(0.2, 1.0, t / v_len) : 1.0;
-  o = vec4(v_col * (core + halo) * headFade * u_enc, 0.0);
+  o = vec4(v_col * (core + halo) * window * headFade * u_enc, 0.0);
 }`;
 
 /** «Ночная дымка» за взрывом: пишет только в альфу, композит затемняет под ней рабочий стол. */

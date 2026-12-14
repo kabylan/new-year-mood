@@ -1,7 +1,7 @@
 import { Kind, Particles, Spark } from './particles';
 import { FLOATS_PER_HAZE, FLOATS_PER_PARTICLE, type RenderSettings, Renderer } from './renderer';
 import { range } from './rng';
-import { type BurstContext, SHELLS, type ShellId } from './shells';
+import { type BurstContext, SHELLS, type ShellFn, type ShellId } from './shells';
 
 interface Haze {
   x: number;
@@ -23,7 +23,7 @@ export interface EngineHooks {
   /** Ракета стартовала: x в долях ширины экрана (0…1), время полёта. */
   launch?(xNorm: number, flightTime: number): void;
   /** Разрыв заряда: x в долях ширины, размер заряда. */
-  burst?(xNorm: number, scale: number, shell: ShellId): void;
+  burst?(xNorm: number, scale: number): void;
   /** Треск. */
   crackle?(xNorm: number): void;
 }
@@ -42,6 +42,12 @@ export class Engine {
   hooks: EngineHooks = {};
   /** Вызывается каждый кадр до физики — сюда подключается «режиссёр» шоу. */
   onFrame?: (dt: number) => void;
+  /** Добавить свои светящиеся точки (огоньки гирлянды) в кадр; вернуть новое число частиц. */
+  inject?: (out: Float32Array, n: number) => number;
+  /** Нарисовать поверх готового кадра непрозрачные вещи: снег, конфетти, сугроб. */
+  afterComposite?: (dt: number) => void;
+  /** Есть ли что показывать помимо салюта (тогда не засыпаем). */
+  keepAwake?: () => boolean;
   paused = false;
   timeScale = 1;
 
@@ -109,7 +115,7 @@ export class Engine {
   }
 
   /** Взорвать заряд прямо в точке (без ракеты). */
-  burst(id: ShellId, x: number, y: number, vx = 0, vy = 0, scale = 1): void {
+  burst(shell: ShellId | ShellFn, x: number, y: number, vx = 0, vy = 0, scale = 1): void {
     const ctx: BurstContext = {
       ps: this.ps,
       x,
@@ -122,13 +128,14 @@ export class Engine {
       },
       textPoints: (text, height) => this.textPoints(text, height),
     };
-    SHELLS[id].fn(ctx);
+    const fn = typeof shell === 'function' ? shell : SHELLS[shell].fn;
+    fn(ctx);
     this.idleFrames = 0;
-    this.hooks.burst?.(x / this.worldW, scale, id);
+    this.hooks.burst?.(x / this.worldW, scale);
   }
 
   /** Запустить ракету снизу экрана к точке (tx, ty); на вершине — разрыв заряда. */
-  launch(id: ShellId, tx: number, ty: number, scale = 1): void {
+  launch(id: ShellId | ShellFn, tx: number, ty: number, scale = 1): void {
     const sx = tx + range(-0.06, 0.06) * this.worldW;
     const sy = this.worldH + 20;
     const flight = range(1.15, 1.6);
@@ -189,18 +196,20 @@ export class Engine {
   };
 
   private step(dt: number): void {
-    const n = this.ps.update(dt, this.out);
+    let n = this.ps.update(dt, this.out);
     const nh = this.updateHazes(dt);
     this.stats.particles = this.ps.count;
+    if (this.inject) n = this.inject(this.out, n);
     this.stats.drawn = n;
     // когда на экране пусто — не гоняем видеокарту
-    if (n === 0 && nh === 0 && this.ps.count === 0) {
+    if (n === 0 && nh === 0 && this.ps.count === 0 && !this.keepAwake?.()) {
       if (this.idleFrames >= IDLE_FRAMES_BEFORE_SLEEP) return;
       this.idleFrames++;
     } else {
       this.idleFrames = 0;
     }
     this.renderer.render(this.out, n, this.hazeOut, nh, this.unit, this.settings, dt);
+    this.afterComposite?.(dt);
   }
 
   private updateHazes(dt: number): number {

@@ -307,7 +307,7 @@ export class Particles {
       let burn = 1; // насколько звезда ещё «горит» — влияет на выброс искр
 
       if (kind === Kind.Star) {
-        const fadeIn = Math.min(1, age / 0.035);
+        const fadeIn = Math.min(1, age / 0.09);
         burn = t < 0.72 ? 1 : Math.pow(1 - (t - 0.72) / 0.28, 1.6);
         const flick = t > 0.55 ? 0.7 + 0.3 * rnd() : 1;
         I = this.bright[i] * fadeIn * burn * flick;
