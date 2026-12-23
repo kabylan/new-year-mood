@@ -346,11 +346,11 @@ function buildMenu(): void {
         intensity('crazy', 'Безумие — без остановки'),
       ],
     },
-    { label: 'Снег', type: 'checkbox', checked: settings.snow, click: (i) => update({ snow: i.checked }) },
+    { label: `Снег  (${shortcutLabel('Shift+1')})`, type: 'checkbox', checked: settings.snow, click: (i) => update({ snow: i.checked }) },
     { label: 'Гирлянда перед салютом', type: 'checkbox', checked: settings.garland, click: (i) => update({ garland: i.checked }) },
     { label: 'Звук салюта', type: 'checkbox', checked: settings.sound, click: (i) => update({ sound: i.checked }) },
     { label: 'Зимний фон (ветер, бубенцы)', type: 'checkbox', checked: settings.ambient, click: (i) => update({ ambient: i.checked }) },
-    { label: 'Музыка', type: 'checkbox', checked: settings.music, click: (i) => update({ music: i.checked }) },
+    { label: `Музыка  (${shortcutLabel('Shift+2')})`, type: 'checkbox', checked: settings.music, click: (i) => update({ music: i.checked }) },
     { label: 'Свои песни для большого салюта', submenu: songsMenu() },
     { label: 'Громкость', submenu: [0.25, 0.5, 0.75, 1].map(volume) },
     {
@@ -397,6 +397,9 @@ function registerShortcuts(): void {
     }
   };
   bind('F', () => command('salvo'));
+  // с Shift и цифрами: Ctrl+Alt+буква почти все заняты в Visual Studio и JetBrains
+  bind('Shift+1', () => update({ snow: !settings.snow }));
+  bind('Shift+2', () => update({ music: !settings.music }));
   bind('P', () => update({ paused: !settings.paused }));
   bind('Q', () => app.quit());
 }

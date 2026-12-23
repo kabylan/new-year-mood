@@ -93,6 +93,8 @@ export class Snow {
     this.wind = 14 * Math.sin(t * 0.11) + 8 * Math.sin(t * 0.27 + 1.7) + 5 * Math.sin(t * 0.63 + 0.4);
     const goal = this.enabled ? 1 : 0;
     this.level += (goal - this.level) * Math.min(1, dt * 1.2);
+    // погас совсем — дальше считать нечего
+    if (!this.enabled && this.level < 0.01) this.n = 0;
 
     const want = this.enabled ? this.target(worldW, worldH) : 0;
     // добавляем постепенно, чтобы снег начинался сверху, а не появлялся разом
