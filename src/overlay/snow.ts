@@ -51,6 +51,11 @@ export class Snow {
     this.crystal = new Uint8Array(capacity);
   }
 
+  /** Сила ветра 0…1 — под неё же звучит вьюга. */
+  get gust(): number {
+    return Math.min(1, Math.abs(this.wind) / 27);
+  }
+
   get active(): boolean {
     return this.n > 0 || this.enabled;
   }

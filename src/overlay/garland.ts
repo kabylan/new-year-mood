@@ -39,6 +39,8 @@ export class Garland {
   private time = 0;
   private lightStart = -100;
   private worldW = 0;
+  /** Гирлянда висит только до этого времени: иначе заслоняет кнопки вверху окон. */
+  private visibleUntil = 0;
 
   layout(worldW: number): void {
     if (Math.abs(worldW - this.worldW) < 1) return;
@@ -73,9 +75,10 @@ export class Garland {
     }
   }
 
-  /** Зажечь лампочки по очереди слева направо. */
-  lightUp(): void {
-    this.lightStart = this.time;
+  /** Показать на seconds секунд: загорается по очереди слева направо, потом гаснет и исчезает. */
+  show(seconds: number): void {
+    if (this.time >= this.visibleUntil) this.lightStart = this.time;
+    this.visibleUntil = Math.max(this.visibleUntil, this.time + seconds);
   }
 
   private pattern(name: (typeof PATTERNS)[number], i: number, t: number, b: Bulb): number {
@@ -93,7 +96,7 @@ export class Garland {
 
   update(dt: number): void {
     this.time += dt;
-    const goal = this.enabled ? 1 : 0;
+    const goal = this.enabled && this.time < this.visibleUntil ? 1 : 0;
     this.level += (goal - this.level) * Math.min(1, dt * 2);
     const t = this.time;
     const cycle = t / PATTERN_TIME;

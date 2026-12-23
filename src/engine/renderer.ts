@@ -17,6 +17,9 @@ export interface RenderSettings {
   persistence: number;
 }
 
+/** Выше этого салют не считаем: разницы на глаз нет, а видеокарте легче. */
+const MAX_SCENE_HEIGHT = 900;
+const MIN_SCENE_HEIGHT = 560;
 const MAX_BLOOM_LEVELS = 7;
 
 export class Renderer {
@@ -109,6 +112,17 @@ export class Renderer {
     gl.bindVertexArray(null);
   }
 
+  private maxScene = MAX_SCENE_HEIGHT;
+
+  /** Видеокарта не успевает: уменьшить разрешение салюта на ступень. */
+  lowerQuality(): void {
+    if (this.maxScene <= MIN_SCENE_HEIGHT) return;
+    this.maxScene = Math.max(MIN_SCENE_HEIGHT, this.maxScene * 0.8);
+    const { width, height } = this;
+    this.width = 0;
+    this.resize(width, height);
+  }
+
   resize(width: number, height: number): void {
     width = Math.max(1, Math.floor(width));
     height = Math.max(1, Math.floor(height));
@@ -121,10 +135,15 @@ export class Renderer {
 
     for (const t of this.scenes) deleteTarget(gl, t);
     for (const t of this.mips) deleteTarget(gl, t);
-    this.scenes = [createTarget(gl, width, height, this.format), createTarget(gl, width, height, this.format)];
+    // салют светится, лишние пиксели в нём не видны: на больших мониторах
+    // считаем его в меньшем разрешении, а снег и гирлянду рисуем в полном
+    const k = Math.min(1, this.maxScene / height);
+    const sw = Math.max(1, Math.round(width * k));
+    const sh = Math.max(1, Math.round(height * k));
+    this.scenes = [createTarget(gl, sw, sh, this.format), createTarget(gl, sw, sh, this.format)];
     this.mips = [];
-    let w = width >> 1;
-    let h = height >> 1;
+    let w = sw >> 1;
+    let h = sh >> 1;
     while (this.mips.length < MAX_BLOOM_LEVELS && Math.min(w, h) >= 8) {
       this.mips.push(createTarget(gl, w, h, this.format));
       w >>= 1;
@@ -149,6 +168,7 @@ export class Renderer {
     const gl = this.gl;
     const prev = this.scenes[this.current];
     const next = this.scenes[1 - this.current];
+    const sceneUnit = (unit * next.h) / this.height;
 
     // 1. Сцена в HDR
     gl.bindFramebuffer(gl.FRAMEBUFFER, next.fbo);
@@ -169,7 +189,7 @@ export class Renderer {
     gl.blendFunc(gl.ONE, gl.ONE);
 
     if (hazeCount > 0) {
-      this.hazeProg.use().f2('u_res', next.w, next.h).f1('u_unit', unit);
+      this.hazeProg.use().f2('u_res', next.w, next.h).f1('u_unit', sceneUnit);
       gl.bindVertexArray(this.hazeVao);
       this.hazeBufBytes = upload(gl, this.hazeBuf, hazes, hazeCount * FLOATS_PER_HAZE, this.hazeBufBytes);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, hazeCount);
@@ -179,7 +199,7 @@ export class Renderer {
       this.particleProg
         .use()
         .f2('u_res', next.w, next.h)
-        .f1('u_unit', unit)
+        .f1('u_unit', sceneUnit)
         .f1('u_minPx', 0.85)
         .f1('u_enc', this.enc);
       gl.bindVertexArray(this.particleVao);
@@ -252,6 +272,12 @@ export class Renderer {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
     }
+    this.clearScreen();
+  }
+
+  /** Очистить только экран, не трогая буферы свечения. */
+  clearScreen(): void {
+    const gl = this.gl;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.width, this.height);
     gl.clearColor(0, 0, 0, 0);

@@ -10,7 +10,7 @@ const bridge: MoodBridge = {
     ipcRenderer.on('mood:env', (_e, env) => cb(env));
   },
   onCommand: (cb) => {
-    ipcRenderer.on('mood:command', (_e, c) => cb(c));
+    ipcRenderer.on('mood:command', (_e, c, arg) => cb(c, arg));
   },
 };
 

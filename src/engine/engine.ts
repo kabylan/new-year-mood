@@ -50,6 +50,10 @@ export class Engine {
   keepAwake?: () => boolean;
   paused = false;
   timeScale = 1;
+  /** На экране только медленное (снег): хватает 30 кадров в секунду. */
+  isCalm?: () => boolean;
+  /** Сколько получасекунд подряд не успеваем рисовать. */
+  private slow = 0;
 
   worldW = 1777;
   readonly worldH = 1000;
@@ -178,17 +182,26 @@ export class Engine {
 
   private readonly tick = (now: number): void => {
     this.raf = requestAnimationFrame(this.tick);
+    // монитор может обновляться 240 раз в секунду, а салюту хватает 60, снегу — 30
+    const calm = this.idleFrames > IDLE_FRAMES_BEFORE_SLEEP && (this.isCalm?.() ?? false);
+    if (this.last && now - this.last < (calm ? 1000 / 30 : 1000 / 60) - 4) return;
     const real = this.last ? (now - this.last) / 1000 : 1 / 60;
     this.last = now;
     this.fpsTime += real;
     this.fpsFrames++;
     if (this.fpsTime >= 0.5) {
       this.stats.fps = Math.round(this.fpsFrames / this.fpsTime);
+      // слабая видеокарта не успевает — считаем свечение в меньшем разрешении
+      this.slow = !calm && this.idleFrames === 0 && this.stats.fps < 45 ? this.slow + 1 : 0;
+      if (this.slow >= 4) {
+        this.slow = 0;
+        this.renderer.lowerQuality();
+      }
       this.fpsTime = 0;
       this.fpsFrames = 0;
     }
     if (this.paused) return;
-    const dt = Math.min(real, 1 / 30) * this.timeScale;
+    const dt = Math.min(real, 1 / 20) * this.timeScale;
     this.onFrame?.(dt);
     this.step(dt);
   };
@@ -201,9 +214,20 @@ export class Engine {
     this.stats.drawn = n;
     if (!draw) return;
     // когда на экране пусто — не гоняем видеокарту
-    if (n === 0 && nh === 0 && this.ps.count === 0 && !this.keepAwake?.()) {
-      if (this.idleFrames >= IDLE_FRAMES_BEFORE_SLEEP) return;
-      this.idleFrames++;
+    if (n === 0 && nh === 0 && this.ps.count === 0) {
+      if (this.idleFrames < IDLE_FRAMES_BEFORE_SLEEP) {
+        this.idleFrames++; // догораем: след последних искр должен погаснуть
+      } else {
+        // светиться нечему — остаётся только снег, он почти бесплатный
+        if (!this.keepAwake?.()) return;
+        if (this.idleFrames === IDLE_FRAMES_BEFORE_SLEEP) {
+          this.idleFrames++;
+          this.renderer.clear();
+        }
+        this.renderer.clearScreen();
+        this.afterComposite?.(dt);
+        return;
+      }
     } else {
       this.idleFrames = 0;
     }
