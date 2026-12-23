@@ -21,6 +21,8 @@
 
 ## Скачать
 
+Посмотреть салют в браузере и скачать: **[gdemojno.com/newyear](https://gdemojno.com/newyear/)**.
+
 Установщики лежат в [Releases](https://github.com/kabylan/new-year-mood/releases):
 
 | Система | Файл |
@@ -80,6 +82,7 @@ npm run app        # собрать и запустить приложение
 npm run dev:app    # приложение со страницей с dev-сервера
 npm run dist       # установщик для текущей системы → release/
 npm run icons      # перерисовать иконки
+npm run site       # страница https://gdemojno.com/newyear/ → dist-site/
 ```
 
 В **лаборатории** клик запускает ракету в точку, Shift+клик взрывает заряд на месте. Клавиши 1–9 выбирают заряд, пробел включает автошоу, H скрывает панель.

@@ -12,5 +12,5 @@
     "noUnusedParameters": true,
     "types": []
   },
-  "include": ["src"]
+  "include": ["src", "site"]
 }

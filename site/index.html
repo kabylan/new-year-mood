@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новогоднее настроение</title>
+<meta name="description" content="Салют, снег и Дед Мороз поверх всех окон. Бесплатная программа для Windows, macOS и Linux.">
+<meta name="theme-color" content="#0d2742">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Новогоднее настроение">
+<meta property="og:description" content="Салют, снег и Дед Мороз поверх всех окон. Бесплатно для Windows, macOS и Linux.">
+<meta property="og:url" content="https://gdemojno.com/newyear/">
+<meta property="og:image" content="https://gdemojno.com/newyear/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://gdemojno.com/newyear/">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="sky" id="sky">
+  <div class="city" id="city" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <a class="home" href="/">gdemojno</a>
+  <div class="hero">
+    <h1>Новогоднее настроение</h1>
+    <p>Салют, снег и Дед Мороз поверх всех окон. Вы работаете как обычно, а праздник идёт сам.</p>
+    <div class="row">
+      <a class="get" id="get" href="#download"><b>Скачать бесплатно</b><span>Windows, macOS, Linux</span></a>
+      <div class="try" id="try" hidden>
+        <button type="button" data-do="volley">Дать залп</button>
+        <button type="button" data-do="santa">Позвать Деда Мороза</button>
+        <button type="button" id="sound" aria-pressed="false">Включить звук</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <h2>Один час праздника</h2>
+    <p class="lead">Маленькая лампочка: прошла минута, взлетел салют. Большая: залп.</p>
+    <ol class="hour" id="hour" aria-hidden="true"></ol>
+    <dl class="plan">
+      <div><dt>Каждую минуту</dt><dd>Один салют. Глянули, улыбнулись, работаете дальше.</dd></div>
+      <div><dt>Каждые 10 минут</dt><dd>Загорается гирлянда, потом залп и пять секунд канонады. Гирлянда гаснет и не закрывает кнопки.</dd></div>
+      <div><dt>Каждые 30 минут</dt><dd>Дед Мороз пролетает на санях с монитора на монитор.</dd></div>
+      <div><dt>Каждый час</dt><dd>Большой салют на 20 минут под весёлую музыку.</dd></div>
+    </dl>
+    <p class="midnight"><b>31 декабря в 23:59:50</b> программа сама начнёт отсчёт, а в полночь напишет в небе новый год.</p>
+  </section>
+
+  <section class="download" id="download">
+    <div class="band">
+      <h2>Скачать</h2>
+      <p class="lead">Версия %VERSION%. Бесплатно, без регистрации и рекламы.</p>
+      <div class="os">
+        <article data-os="win">
+          <h3>Windows</h3>
+          <a class="file" href="https://github.com/kabylan/new-year-mood/releases/download/v%VERSION%/new-year-mood-%VERSION%-win-x64.exe"><b>Установщик</b><span>134 МБ</span></a>
+          <a class="file alt" href="https://github.com/kabylan/new-year-mood/releases/download/v%VERSION%/new-year-mood-%VERSION%-portable.exe"><b>Без установки</b><span>124 МБ</span></a>
+          <p>Если появится синее окно «Защитник Windows предотвратил запуск», нажмите «Подробнее», потом «Выполнить в любом случае». Окно появляется, потому что у программы нет платной подписи.</p>
+        </article>
+        <article data-os="mac">
+          <h3>macOS</h3>
+          <a class="file" href="https://github.com/kabylan/new-year-mood/releases/download/v%VERSION%/new-year-mood-%VERSION%-mac-universal.dmg"><b>Образ dmg</b><span>234 МБ</span></a>
+          <p>Для Intel и Apple Silicon. При первом запуске откройте программу правой кнопкой и выберите «Открыть». Если macOS пишет «повреждено», выполните в Терминале:</p>
+          <code>xattr -cr "/Applications/Новогоднее настроение.app"</code>
+        </article>
+        <article data-os="linux">
+          <h3>Linux</h3>
+          <a class="file" href="https://github.com/kabylan/new-year-mood/releases/download/v%VERSION%/new-year-mood-%VERSION%-linux-x86_64.AppImage"><b>AppImage</b><span>139 МБ</span></a>
+          <a class="file alt" href="https://github.com/kabylan/new-year-mood/releases/download/v%VERSION%/new-year-mood-%VERSION%-linux-amd64.deb"><b>Пакет deb</b><span>116 МБ</span></a>
+          <p>AppImage сделайте исполняемым и запустите. Для значка в трее в GNOME нужно расширение AppIndicator.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band two">
+    <div>
+      <h2>Работать не мешает</h2>
+      <ul>
+        <li>Клики проходят сквозь салют, окна работают как обычно.</li>
+        <li>Идёт на всех мониторах сразу.</li>
+        <li>Снег, звук, ветер и музыка выключаются отдельно: значок возле часов.</li>
+        <li>На большой салют можно поставить свои песни с любой секунды.</li>
+        <li>Ничего не отправляет в интернет. Код открыт.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Горячие клавиши</h2>
+      <table>
+        <tr><td>Залп</td><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>F</kbd></td></tr>
+        <tr><td>Пауза</td><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>P</kbd></td></tr>
+        <tr><td>Снег</td><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>1</kbd></td></tr>
+        <tr><td>Музыка</td><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>2</kbd></td></tr>
+        <tr><td>Выход</td><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Q</kbd></td></tr>
+      </table>
+      <p class="note">На Mac вместо Ctrl нажимайте Cmd.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <p><a href="/">Все продукты gdemojno</a> <a href="https://github.com/kabylan/new-year-mood">Код на GitHub</a> <a href="https://github.com/kabylan/new-year-mood/releases">Все версии</a></p>
+  <p class="note">Музыка: Jingle Bells (Calm) и Jingle Bells, автор Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; We Wish You a Merry Christmas, автор Kevin MacLeod, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; O Holy Night, Carol of the Bells и ещё одна We Wish You a Merry Christmas: оркестры ВВС США, общественное достояние. Звуки салюта: stephan, PDSounds, общественное достояние.</p>
+</footer>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

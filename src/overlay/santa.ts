@@ -413,13 +413,19 @@ export function drawTrain(c: Ctx, t: number, wave: (x: number) => number): void 
 
 /** Полёт через экран. */
 export class Santa {
+  /** Самая высокая линия полёта, доля высоты экрана. */
+  top = 0.16;
   private canvas: HTMLCanvasElement | null = null;
   private t = 0;
   private dir = 1;
   private y = 0;
   private dust = 0;
 
-  constructor(private readonly engine: Engine) {}
+  /** host — куда вешать холст с упряжкой: вся страница или её часть. */
+  constructor(
+    private readonly engine: Engine,
+    private readonly host: HTMLElement = document.body,
+  ) {}
 
   get flying(): boolean {
     return this.canvas !== null;
@@ -433,12 +439,12 @@ export class Santa {
   fly(dir: 1 | -1 = 1): void {
     this.stop();
     const cv = document.createElement('canvas');
-    cv.style.cssText = 'position:fixed;inset:auto;left:0;top:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 0 5px rgba(255,236,190,.55))';
-    document.body.append(cv);
+    cv.style.cssText = `position:${this.host === document.body ? 'fixed' : 'absolute'};left:0;top:0;height:auto;z-index:2;pointer-events:none;will-change:transform;filter:drop-shadow(0 0 5px rgba(255,236,190,.55))`;
+    this.host.append(cv);
     this.canvas = cv;
     this.t = 0;
     this.dir = dir;
-    this.y = (0.16 + Math.random() * 0.12) * this.engine.worldH;
+    this.y = (this.top + Math.random() * 0.12) * this.engine.worldH;
   }
 
   stop(): void {
@@ -457,7 +463,7 @@ export class Santa {
       return;
     }
     const unit = this.engine.unit; // физических пикселей в единице мира
-    const css = document.documentElement.clientHeight / this.engine.worldH; // CSS-пикселей
+    const css = this.engine.canvas.clientHeight / this.engine.worldH; // CSS-пикселей
     const w = Math.ceil(TRAIN_W * unit);
     const h = Math.ceil(TRAIN_H * unit);
     if (cv.width !== w || cv.height !== h) {
